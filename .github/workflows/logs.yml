@@ -1,0 +1,31 @@
+name: roblox-logs
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: roblox-logs
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rodar
+        run: node index.js
+        env:
+          ONCE: '1'
+          ROBLOX_COOKIE: ${{ secrets.ROBLOX_COOKIE }}
+          CONFIG: ${{ secrets.CONFIG }}
+      - name: Salvar estado
+        if: always()
+        run: |
+          git config user.name "logs-bot"
+          git config user.email "logs-bot@users.noreply.github.com"
+          git add state.json || true
+          git diff --cached --quiet || (git commit -m "estado" && git push)
